@@ -13,7 +13,7 @@
 body{background:var(--n);color:var(--t);font:14px system-ui,sans-serif;display:flex;flex-direction:column}
 #st{position:relative;flex:1 1 55%;min-height:240px;overflow:hidden;background:linear-gradient(#030719,#172452)}
 #st>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#hud{inset:8px 10px auto;height:auto;display:flex;justify-content:space-between;gap:8px;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
+#hud{inset:8px 10px auto;width:auto;height:auto;display:flex;justify-content:space-between;gap:8px;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
 #pn{flex:1 1 45%;overflow:auto;padding:10px 12px;background:var(--p)}
 button,select,input[type=text],input[type=number]{font:inherit;color:var(--t);background:var(--n);border:1px solid var(--l);border-radius:8px;padding:8px 10px}
 button{cursor:pointer}button.go{background:var(--a);color:#1b1200;border:0;font-weight:700}
@@ -26,7 +26,7 @@ label.s{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;margin:7px 0;a
 .f.on select{border-color:var(--a)}
 input[type=range]{width:100%;accent-color:var(--c)}
 footer{color:var(--m);font-size:12px;padding:10px 0;line-height:1.7}a{color:var(--a)}
-body.cine #pn{display:none}body.cine #st{flex:1 1 100%!important}#salir{display:none}body.cine #salir{display:block;inset:auto 10px 10px auto;width:auto;height:auto;opacity:.6}
+body.cine #pn{display:none}body.cine #st{flex:1 1 100%!important}body.cine #hud{display:none}#salir{display:none}body.cine #salir{display:block;inset:auto 10px 10px auto;width:auto;height:auto;opacity:.15}
 @media(min-width:800px){body{flex-direction:row}#st{flex:1}#pn{flex:0 0 360px}}
 </style></head><body>
 <div id="st">
@@ -42,12 +42,13 @@ body.cine #pn{display:none}body.cine #st{flex:1 1 100%!important}#salir{display:
 <div class="r"><input type="file" id="file" accept="image/*,video/*" aria-label="Foto o video del lugar"><button id="nofile">Usar ciudad simulada</button></div><div class="r" style="color:var(--m)">Tamaño ideal: 1920 × 1080 (horizontal) para PC o TV, y 1080 × 1920 (vertical) para celular. Video en MP4, de 10 a 30 segundos. Deja cielo libre arriba; los bordes pueden recortarse.</div><div id="o1"></div></details>
 <details open><summary>Despegue y encuadre</summary><div id="o5"></div><div class="r">Formar al despegar <select id="form"><option>Cubo</option><option>Cono</option></select></div><div class="r">Mover <select id="who"><option value="f">Drones</option><option value="b">Fondo</option></select></div><div class="r" id="pad"><button data-m="-1,0,1" aria-label="Izquierda">←</button><button data-m="1,0,1" aria-label="Derecha">→</button><button data-m="0,-1,1" aria-label="Arriba">↑</button><button data-m="0,1,1" aria-label="Abajo">↓</button><button data-m="0,0,.9">Alejar</button><button data-m="0,0,1.1">Acercar</button><button id="center">Centrar</button></div></details>
 <details open><summary>Figura desde una foto</summary><div class="r"><input type="file" id="pf" accept="image/*" multiple aria-label="Fotos para convertir en figuras"><button id="qf">Quitar fotos</button></div><div class="r"><label><input type="checkbox" id="cf"> Usar colores de la foto</label></div><div id="o4"></div><div class="r">Funciona mejor con fondo liso y el motivo bien grande. Usa 1000 drones o más.</div></details>
+<details open><summary>Presentación profesional</summary><div class="r"><button class="go" id="pro">Vista profesional</button></div><div class="r">Música <input type="file" id="mf" accept="audio/*"></div><audio id="au" loop></audio></details>
 <details open><summary>Guion del show</summary><div id="list"></div>
 <div class="r"><button id="add">Agregar figura</button></div>
 <div class="r"><input type="text" id="txt" value="TRINIDAD" maxlength="14" aria-label="Texto para la figura Mi texto"><span>Texto de “Mi texto”</span></div></details>
 <details><summary>Mi flota</summary><div class="r"><input type="text" id="name" aria-label="Nombre de la flota"></div><div id="o2"></div></details>
 <details><summary>Vuelo y luces</summary><div id="o3"></div></details>
-<footer>Versión 1.6, 01/01/2027 09:07 (hora de Bolivia)<br>Un producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a><br>Es una simulación visual; no controla drones reales.</footer>
+<footer>Versión 1.7, 01/01/2027 09:18 (hora de Bolivia)<br>Un producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a><br>Es una simulación visual; no controla drones reales.</footer>
 </div>
 <script>
 const $=i=>document.getElementById(i),TAU=Math.PI*2,R=Math.random;
@@ -56,7 +57,7 @@ let S={name:"Flota Wilson",n:500,aut:20,vel:1,tam:1,brillo:1,escala:1,alto:.4,vi
 g:[["2027","#ffc23d",9],["Corazón","#ff3d6e",8],["Esfera 3D","#38e1ff",9],["Mi texto","#6dff8a",9],["Estrella","#ffffff",8]],txt:"TRINIDAD"};
 try{Object.assign(S,JSON.parse(localStorage.drones||"{}"))}catch(e){}
 const save=()=>{try{localStorage.drones=JSON.stringify(S)}catch(e){}};
-function slider(box,k,t,a,b,st,fn){const l=document.createElement("label");l.className="s";l.innerHTML=`${t}<input type="range" min="${a}" max="${b}" step="${st}" value="${S[k]}"><output>${S[k]}</output>`;l.children[0].oninput=e=>{S[k]=+e.target.value;l.children[1].value=S[k];save();fn&&fn()};$(box).append(l)}
+function slider(box,k,t,a,b,st,fn){const l=document.createElement("label");l.className="s";l.dataset.k=k;l.innerHTML=`${t}<input type="range" min="${a}" max="${b}" step="${st}" value="${S[k]}"><output>${S[k]}</output>`;l.children[0].oninput=e=>{S[k]=+e.target.value;l.children[1].value=S[k];save();fn&&fn()};$(box).append(l)}
 slider("o1","oscuro","Oscurecer fondo",0,.8,.05,shade);
 if(!S.fotos&&S.alto==.4)S.alto=.3;
 slider("o3","pausa","Pausa tras despegue (s)",0,40,1);
@@ -72,7 +73,7 @@ function size(){const d=Math.min(devicePixelRatio||1,2),r=$("st").getBoundingCli
 function drawCity(){const c=city.getContext("2d");let s=7;const q=()=>(s=s*16807%2147483647)/2147483647;c.clearRect(0,0,W,H);
 for(let i=0;i<110;i++){c.fillStyle=`rgba(255,255,255,${q()*.6})`;c.fillRect(q()*W,q()*H*.65,1.3,1.3)}
 for(let p=0,i=0;p<W;i++){const w=22+q()*40,h=H*(.06+q()*.15);c.fillStyle="#080d20";c.fillRect(p,H-h,w,h);c.fillStyle="#ffcf70";for(let a=p+4;a<p+w-4;a+=8)for(let b=H-h+6;b<H-4;b+=10)if(q()<.18)c.fillRect(a,b,3,4);p+=w+2}}
-function shade(){for(const e of[city,$("img"),$("vid")]){e.style.filter=`brightness(${1-S.oscuro})`;e.style.transform=`translate(${S.bx*100}%,${S.by*100}%) scale(${S.bz})`}}
+function shade(){S.bz=Math.max(1,S.bz);const lim=(S.bz-1)/2;S.bx=Math.max(-lim,Math.min(lim,S.bx));S.by=Math.max(-lim,Math.min(lim,S.by));for(const e of[city,$("img"),$("vid")]){e.style.filter=`brightness(${1-S.oscuro})`;e.style.transform=`translate(${S.bx*100}%,${S.by*100}%) scale(${S.bz})`}}
 function home(i){const c=Math.ceil(Math.sqrt(S.n*5)),rows=Math.ceil(S.n/c);const q=(i/c|0)/rows;return{x:W/2+((i%c+.5)/c-.5)*W*.75*(1-.35*q),y:H*(S.suelo-q*.07),z:0}}
 let el=0,TL=1,fit=1;
 function block(f=S.form){const n=S.n,k=Math.min(W,H)*.27*S.escala,P=[];if(f=="Cubo"){const s=Math.ceil(Math.cbrt(n)),L=Math.ceil(n/(s*s));for(let i=0;i<n;i++){const l=i/(s*s)|0;P.push({x:((i%s)/(s-1)-.5)*1.7*k,y:(.5-l/Math.max(1,L-1))*1.7*k,z:(((i/s|0)%s)/(s-1)-.5)*1.7*k,l})}P.L=L}else{for(let l=0;l<10;l++){const c=l==9?n-P.length:Math.round(n*(10-l)/55);for(let j=0;j<c&&P.length<n;j++){const a=j/c*TAU,r=(1-l/10)*1.15*k;P.push({x:r*Math.cos(a),y:(.9-l/9*1.9)*k,z:r*Math.sin(a),l})}}P.L=10}return P}
@@ -102,8 +103,8 @@ u.onclick=()=>{if(i){[S.g[i-1],S.g[i]]=[S.g[i],S.g[i-1]];save();rows()}};q.oncli
 $("add").onclick=()=>{S.g.push(["Anillo","#b78cff",8]);save();rows()};
 $("txt").value=S.txt;$("txt").oninput=e=>{S.txt=e.target.value;save();retarget()};
 $("name").value=S.name;$("name").oninput=e=>{S.name=e.target.value;save()};
-$("play").onclick=()=>{paused=false;if(bat<15)bat=100;$("vid").play().catch(()=>{});mode=="tierra"?takeoff():go(0)};
-$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Continuar":"Pausar"};
+$("play").onclick=()=>{paused=false;$("au").play().catch(()=>{});if(bat<15)bat=100;$("vid").play().catch(()=>{});mode=="tierra"?takeoff():go(0)};
+$("pause").onclick=()=>{paused=!paused;paused?$("au").pause():$("au").play().catch(()=>{});$("pause").textContent=paused?"Continuar":"Pausar"};
 function land(){if(mode=="tierra")return;mode="aterrizando";el=0;paused=false;retarget();rows()}$("land").onclick=land;
 $("cine").onclick=()=>{document.body.classList.add("cine");setTimeout(size,50)};
 $("salir").onclick=()=>{document.body.classList.remove("cine");setTimeout(size,50)};
@@ -135,6 +136,9 @@ S.fotos=S.fotos||(S.foto?[S.foto]:[]);delete S.foto;S.g.forEach(g=>{if(g[0]=="Mi
 $("pf").onchange=async e=>{const files=[...e.target.files].slice(0,12-S.fotos.length);e.target.value="";for(const f of files)await new Promise(ok=>{const u=URL.createObjectURL(f);loadPhoto(u,(c,ph)=>{S.fotos.push(c.toDataURL());const n="Foto "+S.fotos.length;PH[n]=ph;addFig(n);S.g.push([n,"#ffffff",12]);URL.revokeObjectURL(u);ok()});setTimeout(ok,4000)});save();rows()};
 $("qf").onclick=()=>{S.fotos=[];S.g=S.g.filter(g=>!g[0].startsWith("Foto "));if(!S.g.length)S.g=[["2027","#ffc23d",9]];for(let i=FIG.length;i--;)if(FIG[i].startsWith("Foto "))FIG.splice(i,1);step=0;save();rows();retarget()};
 loadAll();
+$("mf").onchange=e=>{const f=e.target.files[0];if(f)$("au").src=URL.createObjectURL(f)};
+$("pro").onclick=()=>{Object.assign(S,{fx:0,fy:0,fz:1,bx:0,by:0,bz:1,hb:.6,sep:.65,suelo:.95,oscuro:.45,brillo:1,tam:1,escala:1});document.querySelectorAll("label.s").forEach(l=>{l.children[0].value=l.children[1].value=S[l.dataset.k]});save();shade();layout();retarget()};
+addEventListener("keydown",e=>e.key=="Escape"&&$("salir").click());
 const SP={};function sprite(c){const k=c.map(v=>v>>4<<4).join();if(!SP[k]){const e=document.createElement("canvas");e.width=e.height=32;const g=e.getContext("2d"),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,"#fff");r.addColorStop(.18,`rgb(${k})`);r.addColorStop(.4,`rgba(${k},.28)`);r.addColorStop(1,`rgba(${k},0)`);g.fillStyle=r;g.fillRect(0,0,32,32);SP[k]=e}return SP[k]}
 let last=0,ui=0;
 function frame(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;const m=paused?0:dt;T+=m;
@@ -150,7 +154,7 @@ far+=Math.abs(t.x-d.x)+Math.abs(t.y-d.y);
 if(col)for(let i=0;i<3;i++)d.col[i]+=(col[i]-d.col[i])*Math.min(1,m*(1+d.w*5));
 const j=S.viento*3,per=900/(900+d.z),X=W/2+(d.x+Math.sin(T*1.7+d.k)*j-W/2)*per,Y=cy+(d.y+Math.cos(T*2.1+d.k)*j-cy)*per;
 const fl=1-S.parpadeo*Math.max(0,Math.sin(T*6+d.k*7))*.8,s=9*S.tam*per*Math.max(.45,Math.min(1,H/700))*(mode=="tierra"?.6:1);
-x.globalAlpha=Math.min(1,S.brillo*fl*per);const sz=s*Math.sqrt(S.fz*fit),fX=W/2+(X-W/2)*fit,fY=gy+(Y-gy)*fit;x.drawImage(sprite(d.col.map(Math.round)),W/2+(fX-W/2)*S.fz+S.fx*W-sz/2,H*.5+(fY-H*.5)*S.fz+S.fy*H-sz/2,sz,sz)}
+x.globalAlpha=Math.min(1,S.brillo*fl*per*(mode=="show"?Math.max(.2,1-Math.hypot(t.x-d.x,t.y-d.y)/(H*.3)):1));const sz=s*Math.sqrt(S.fz*fit),fX=W/2+(X-W/2)*fit,fY=gy+(Y-gy)*fit;x.drawImage(sprite(d.col.map(Math.round)),W/2+(fX-W/2)*S.fz+S.fx*W-sz/2,H*.5+(fY-H*.5)*S.fz+S.fy*H-sz/2,sz,sz)}
 x.globalAlpha=1;
 if(mode=="aterrizando"&&el>4+TL*.9&&far/D.length<2){mode="tierra";rows()}
 if(mode=="tierra"&&!paused)bat=Math.min(100,bat+dt*5);
