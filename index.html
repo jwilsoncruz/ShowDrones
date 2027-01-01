@@ -28,6 +28,7 @@ input[type=range]{width:100%;accent-color:var(--c)}
 footer{color:var(--m);font-size:12px;padding:10px 0;line-height:1.7}a{color:var(--a)}
 body.cine #pn{display:none}body.cine #st{flex:1 1 100%!important}body.cine #hud{display:none}#salir{display:none}body.cine #salir{display:block;inset:auto 10px 10px auto;width:auto;height:auto;opacity:.15}
 body.alfa,body.alfa #st,body.croma #st{background:transparent}body.croma #st{background:#00ff00}body.alfa #city,body.alfa #img,body.alfa #vid,body.croma #city,body.croma #img,body.croma #vid{visibility:hidden}body.alfa.cine #salir,body.croma.cine #salir{opacity:0}body.alfa.cine #salir:hover,body.croma.cine #salir:hover{opacity:.8}
+body.out #salir{display:none!important}
 @media(min-width:800px){body{flex-direction:row}#st{flex:1}#pn{flex:0 0 360px}}
 </style></head><body>
 <div id="st">
@@ -44,13 +45,13 @@ body.alfa,body.alfa #st,body.croma #st{background:transparent}body.croma #st{bac
 <div class="r"><input type="file" id="file" accept="image/*,video/*" aria-label="Foto o video del lugar"><button id="nofile">Usar silueta de Trinidad</button></div><div class="r" style="color:var(--m)">Tamaño ideal: 1920 × 1080 (horizontal) para PC o TV, y 1080 × 1920 (vertical) para celular. Video en MP4, de 10 a 30 segundos. Deja cielo libre arriba; los bordes pueden recortarse.</div><div id="o1"></div></details>
 <details open><summary>Despegue y encuadre</summary><div id="o5"></div><div class="r">Formar al despegar <select id="form"><option>Cubo</option><option>Cono</option></select></div><div class="r">Mover <select id="who"><option value="f">Drones</option><option value="b">Fondo</option></select></div><div class="r" id="pad"><button data-m="-1,0,1" aria-label="Izquierda">←</button><button data-m="1,0,1" aria-label="Derecha">→</button><button data-m="0,-1,1" aria-label="Arriba">↑</button><button data-m="0,1,1" aria-label="Abajo">↓</button><button data-m="0,0,.9">Alejar</button><button data-m="0,0,1.1">Acercar</button><button id="center">Centrar</button></div></details>
 <details open><summary>Figura desde una foto</summary><div class="r"><input type="file" id="pf" accept="image/*" multiple aria-label="Fotos para convertir en figuras"><button id="qf">Quitar fotos</button></div><div class="r"><label><input type="checkbox" id="cf"> Usar colores de la foto</label></div><div id="o4"></div><div class="r">Funciona mejor con fondo liso y el motivo bien grande. Usa 1000 drones o más.</div></details>
-<details open><summary>Presentación profesional</summary><div class="r"><button class="go" id="pro">Vista profesional</button><button id="reset">Restaurar configuración original</button></div><div class="r">Música <input type="file" id="mf" accept="audio/*"></div><audio id="au" loop></audio></details>
+<details open><summary>Presentación profesional</summary><div class="r"><button class="go" id="pro">Vista profesional</button><button id="reset">Restaurar configuración original</button><button id="win">Abrir ventana de salida</button></div><div class="r">Música <input type="file" id="mf" accept="audio/*"></div><audio id="au" loop></audio></details>
 <details open><summary>Guion del show</summary><div id="list"></div>
 <div class="r"><button id="add">Agregar figura</button></div>
 <div class="r"><input type="text" id="txt" value="TRINIDAD" maxlength="14" aria-label="Texto para la figura Mi texto"><span>Texto de “Mi texto”</span></div></details>
 <details><summary>Mi flota</summary><div class="r"><input type="text" id="name" aria-label="Nombre de la flota"></div><div id="o2"></div></details>
 <details><summary>Vuelo y luces</summary><div id="o3"></div></details>
-<footer>Versión 2.0, 01/01/2027 18:13 (hora de Bolivia)<br>Un producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a><br>Es una simulación visual; no controla drones reales.</footer>
+<footer>Versión 2.1, 01/01/2027 18:28 (hora de Bolivia)<br>Un producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a><br>Es una simulación visual; no controla drones reales.</footer>
 </div>
 <script>
 const $=i=>document.getElementById(i),TAU=Math.PI*2,R=Math.random;
@@ -58,7 +59,9 @@ const FIG=["Mi texto","2027","Corazón","Estrella","Esfera 3D","Anillo","Espiral
 let S={name:"Flota Wilson",n:500,aut:20,vel:1,tam:1,brillo:1,escala:1,alto:.4,viento:.2,giro:.4,oscuro:.3,pausa:15,sep:.65,hb:.45,suelo:.95,pant:65,parpadeo:.2,form:"Cubo",fx:0,fy:0,fz:1,bx:0,by:0,bz:1,
 g:[["2027","#ffc23d",9],["Corazón","#ff3d6e",8],["Esfera 3D","#38e1ff",9],["Mi texto","#6dff8a",9],["Estrella","#ffffff",8]],txt:"TRINIDAD"};
 try{Object.assign(S,JSON.parse(localStorage.drones||"{}"))}catch(e){}
-const save=()=>{try{localStorage.drones=JSON.stringify(S)}catch(e){}};
+const OUT=location.hash=="#obs";let CH=null,linked=false;try{CH=new BroadcastChannel("drones")}catch(e){}
+const send=m=>{if(CH&&!OUT)CH.postMessage(m)};
+const save=()=>{if(OUT)return;send({S});try{localStorage.drones=JSON.stringify(S)}catch(e){}};
 function slider(box,k,t,a,b,st,fn){const l=document.createElement("label");l.className="s";l.dataset.k=k;l.innerHTML=`${t}<input type="range" min="${a}" max="${b}" step="${st}" value="${S[k]}"><output>${S[k]}</output>`;l.children[0].oninput=e=>{S[k]=+e.target.value;l.children[1].value=S[k];save();fn&&fn()};$(box).append(l)}
 slider("o1","oscuro","Oscurecer fondo",0,.8,.05,shade);
 if(!S.fotos&&S.alto==.4)S.alto=.3;
@@ -115,7 +118,7 @@ return P}
 function retarget(){if(!D.length||!W)return;D.forEach((d,i)=>d.t=home(i));if(mode=="despegando"||mode=="aterrizando"){const P=block();TL=P.L;D.forEach((d,i)=>{d.p=P[i];d.wait=mode=="despegando"?(TL-1-P[i].l)*.9:4+P[i].l*.9;d.goal=P[i].l%2?[255,194,61]:[56,225,255]});return}if(mode!="show")return;
 const g=S.g[step%S.g.length],P=shape(g[0]).sort((a,b)=>a.x-b.x),col=[1,3,5].map(i=>parseInt(g[1].substr(i,2),16));
 [...D].sort((a,b)=>a.x-b.x).forEach((d,i)=>{d.p=P[i];d.goal=P[i].col||col})}
-function go(i){step=i;left=S.g[i][2];mode="show";retarget();rows()}
+function go(i){send({go:i});step=i;left=S.g[i][2];mode="show";retarget();rows()}
 function rows(){$("list").innerHTML="";S.g.forEach((g,i)=>{const d=document.createElement("div");d.className="f"+(mode=="show"&&i==step?" on":"");d.innerHTML=`<select aria-label="Figura">${FIG.map(f=>`<option${f==g[0]?" selected":""}>${f}</option>`).join("")}</select><input type="color" value="${g[1]}" aria-label="Color"><input type="number" min="3" max="60" value="${g[2]}" aria-label="Segundos"><button aria-label="Subir">↑</button><button aria-label="Quitar">✕</button>`;
 const[s,c,n,u,q]=d.children,up=()=>{S.g[i]=[s.value,c.value,Math.max(3,+n.value||8)];save();if(i==step)retarget()};s.onchange=c.onchange=n.onchange=up;
 u.onclick=()=>{if(i){[S.g[i-1],S.g[i]]=[S.g[i],S.g[i-1]];save();rows()}};q.onclick=()=>{if(S.g.length>1){S.g.splice(i,1);step=0;save();rows();retarget()}};$("list").append(d)})}
@@ -127,7 +130,7 @@ $("pause").onclick=()=>{paused=!paused;paused?$("au").pause():$("au").play().cat
 function land(){if(mode=="tierra")return;mode="aterrizando";el=0;paused=false;retarget();rows()}$("land").onclick=land;
 $("cine").onclick=()=>{document.body.classList.add("cine");setTimeout(size,50)};
 $("salir").onclick=()=>{document.body.classList.remove("cine");setTimeout(size,50)};
-let url;function bg(f){if(url)URL.revokeObjectURL(url);const v=$("vid"),m=$("img");v.pause();v.hidden=m.hidden=true;city.hidden=!!f;if(!f){$("file").value="";return}url=URL.createObjectURL(f);const e=f.type.startsWith("video")?v:m;e.src=url;e.hidden=false;if(e==v)v.play().catch(()=>{})}
+let url,BG;function bg(f){BG=f;send({bg:f||0});if(url)URL.revokeObjectURL(url);const v=$("vid"),m=$("img");v.pause();v.hidden=m.hidden=true;city.hidden=!!f;if(!f){$("file").value="";return}url=URL.createObjectURL(f);const e=f.type.startsWith("video")?v:m;e.src=url;e.hidden=false;if(e==v)v.play().catch(()=>{})}
 $("file").onchange=e=>e.target.files[0]&&bg(e.target.files[0]);$("nofile").onclick=()=>bg();
 $("form").value=S.form;$("form").onchange=e=>{S.form=e.target.value;save();retarget()};
 function move(dx,dy,z){const p=$("who").value;S[p+"x"]+=dx;S[p+"y"]+=dy;S[p+"z"]=Math.max(p=="f"?.3:.5,Math.min(3,S[p+"z"]*z));shade();save()}
@@ -161,6 +164,11 @@ addEventListener("keydown",e=>e.key=="Escape"&&$("salir").click());
 let armed=0;$("reset").onclick=e=>{const b=e.target;if(!armed){b.textContent="Toca otra vez para restaurar";armed=setTimeout(()=>{armed=0;b.textContent="Restaurar configuración original"},4000);return}try{localStorage.removeItem("drones")}catch(x){}location.reload()};
 function setBg(v){document.body.classList.remove("alfa","croma");if(v)document.body.classList.add(v);$("bgm").value=v}
 $("bgm").onchange=e=>{S.fondo=e.target.value;save();setBg(S.fondo)};setBg(S.fondo||"");
+$("win").onclick=()=>window.open(location.href.split("#")[0]+"#obs","salida","width=1280,height=720");
+["play","pause","land"].forEach(id=>$(id).addEventListener("click",()=>send({cmd:id})));
+if(CH)CH.onmessage=e=>{const m=e.data;if(!OUT){if(m.hola){send({S});if(BG)send({bg:BG})}return}
+linked=true;if(m.S){const old=(S.fotos||[]).join();Object.assign(S,m.S);if((S.fotos||[]).join()!=old){for(let i=FIG.length;i--;)if(FIG[i].startsWith("Foto "))FIG.splice(i,1);S.fotos.forEach((_,i)=>addFig("Foto "+(i+1)));loadAll()}setBg(S.fondo||"");shade();layout()}
+if("bg"in m)bg(m.bg||undefined);if(m.cmd)$(m.cmd).click();if(m.go!==undefined&&(m.go!=step||mode!="show"))go(m.go)};
 const SP={};function sprite(c){const k=c.map(v=>v>>4<<4).join();if(!SP[k]){const e=document.createElement("canvas");e.width=e.height=32;const g=e.getContext("2d"),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,"#fff");r.addColorStop(.18,`rgb(${k})`);r.addColorStop(.4,`rgba(${k},.28)`);r.addColorStop(1,`rgba(${k},0)`);g.fillStyle=r;g.fillRect(0,0,32,32);SP[k]=e}return SP[k]}
 let last=0,ui=0;
 function frame(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;const m=paused?0:dt;T+=m;
@@ -184,5 +192,5 @@ if(ms-ui>250){ui=ms;$("h1").textContent=`${S.name}: ${S.n} drones`;$("h2").textC
 requestAnimationFrame(frame)}
 function layout(){const v=innerWidth<800;$("st").style.flex=v?`0 0 ${S.pant}%`:"";$("pn").style.flex=v?"1 1 0":"";size()}
 rows();shade();addEventListener("resize",layout);layout();fleet();requestAnimationFrame(frame);
-if(location.hash=="#obs"){setBg("alfa");document.body.classList.add("cine");layout();$("play").click()}
+if(OUT){setBg("alfa");document.body.classList.add("cine","out");layout();CH&&CH.postMessage({hola:1});setTimeout(()=>linked||$("play").click(),1500)}else send({S});
 </script></body></html>
